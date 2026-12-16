@@ -65,3 +65,55 @@ SELECT
     ROUND(SUM(final_amount), 2) AS total_revenue,
     ROUND(AVG(final_amount), 2) AS avg_order_value
 FROM orders;
+
+
+2. Join + Group By — Top 5 Categories by Revenue
+SQL
+SELECT 
+    c.category_name,
+    COUNT(DISTINCT p.product_id) AS product_count,
+    SUM(oi.quantity) AS units_sold,
+    ROUND(SUM(oi.line_total), 2) AS total_revenue
+FROM categories c
+JOIN products p ON c.category_id = p.category_id
+JOIN order_items oi ON p.product_id = oi.product_id
+GROUP BY c.category_id, c.category_name
+ORDER BY total_revenue DESC
+LIMIT 5;
+3. View + Derived Table + Subquery — Partners Above Average in Pending Shipments
+SQL
+CREATE OR REPLACE VIEW v_pending_by_partner AS
+SELECT shipping_partner, COUNT(*) AS pending_count
+FROM shipment
+WHERE actual_delivery_date IS NULL
+GROUP BY shipping_partner;
+
+SELECT d.shipping_partner, d.pending_count
+FROM (SELECT * FROM v_pending_by_partner) AS d
+WHERE d.pending_count > (SELECT AVG(pending_count) FROM v_pending_by_partner)
+ORDER BY d.pending_count DESC;
+4. Stored Procedure + CTE — Top Customers by Loyalty Tier
+SQL
+DELIMITER //
+CREATE PROCEDURE sp_top_customers_by_loyalty(IN loy_level VARCHAR(30))
+BEGIN
+    WITH buyer_cte AS (
+        SELECT 
+            c.customer_id,
+            CONCAT(c.first_name, ' ', c.last_name) AS customer_name,
+            COUNT(o.order_id) AS total_orders,
+            ROUND(SUM(o.final_amount), 2) AS total_spent
+        FROM customers c
+        JOIN orders o ON c.customer_id = o.customer_id
+        WHERE c.loyalty_level = loy_level
+        GROUP BY c.customer_id, c.first_name, c.last_name
+    )
+    SELECT customer_id, customer_name, total_orders, total_spent
+    FROM buyer_cte
+    ORDER BY total_spent DESC
+    LIMIT 5;
+END //
+DELIMITER ;
+
+CALL sp_top_customers_by_loyalty('Gold');
+
