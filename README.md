@@ -67,7 +67,7 @@ SELECT
 FROM orders;
 
 
-2. Join + Group By — Top 5 Categories by Revenue
+## 2. Join + Group By — Top 5 Categories by Revenue
 SQL
 SELECT 
     c.category_name,
@@ -80,7 +80,7 @@ JOIN order_items oi ON p.product_id = oi.product_id
 GROUP BY c.category_id, c.category_name
 ORDER BY total_revenue DESC
 LIMIT 5;
-3. View + Derived Table + Subquery — Partners Above Average in Pending Shipments
+## 3. View + Derived Table + Subquery — Partners Above Average in Pending Shipments
 SQL
 CREATE OR REPLACE VIEW v_pending_by_partner AS
 SELECT shipping_partner, COUNT(*) AS pending_count
@@ -92,7 +92,7 @@ SELECT d.shipping_partner, d.pending_count
 FROM (SELECT * FROM v_pending_by_partner) AS d
 WHERE d.pending_count > (SELECT AVG(pending_count) FROM v_pending_by_partner)
 ORDER BY d.pending_count DESC;
-4. Stored Procedure + CTE — Top Customers by Loyalty Tier
+## 4. Stored Procedure + CTE — Top Customers by Loyalty Tier
 SQL
 DELIMITER //
 CREATE PROCEDURE sp_top_customers_by_loyalty(IN loy_level VARCHAR(30))
